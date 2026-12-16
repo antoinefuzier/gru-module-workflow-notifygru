@@ -215,13 +215,19 @@ public class TaskNotifyGru extends SimpleTask
         {
             try
             {
-                AppLogService.debug( "NotifyGRU notification submission [taskId=" + this.getId( ) + ", resourceHistoryId=" + nIdResourceHistory
-                        + "] payload=" + serializeForLog( notificationObject ) );
+                if ( AppLogService.isDebugEnabled( ) )
+                {
+                    AppLogService.debug( "NotifyGRU notification submission [taskId=" + this.getId( ) + ", resourceHistoryId=" + nIdResourceHistory
+                            + "] payload=" + serializeForLog( notificationObject ) );
+                }
 
                 NotifyGruResponse response = NotificationService.send( notificationObject );
 
-                AppLogService.debug( "NotifyGRU notification response [taskId=" + this.getId( ) + ", resourceHistoryId=" + nIdResourceHistory
-                        + "] response=" + serializeForLog( response ) );
+                if ( AppLogService.isDebugEnabled( ) )
+                {
+                    AppLogService.debug( "NotifyGRU notification response [taskId=" + this.getId( ) + ", resourceHistoryId=" + nIdResourceHistory
+                            + "] response=" + serializeForLog( response ) );
+                }
 
                 if ( response.getErrors( ) != null && !response.getErrors( ).isEmpty( ) )
                 {
