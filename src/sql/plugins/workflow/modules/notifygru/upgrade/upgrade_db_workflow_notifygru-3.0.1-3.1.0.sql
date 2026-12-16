@@ -54,3 +54,25 @@ ALTER TABLE workflow_task_notify_gru_history
     ALTER COLUMN subject_broadcast TYPE TEXT, ALTER COLUMN subject_broadcast DROP DEFAULT, ALTER COLUMN subject_broadcast DROP NOT NULL,
     ALTER COLUMN recipients_cc_broadcast TYPE TEXT, ALTER COLUMN recipients_cc_broadcast DROP DEFAULT, ALTER COLUMN recipients_cc_broadcast DROP NOT NULL,
     ALTER COLUMN recipients_cci_broadcast TYPE TEXT, ALTER COLUMN recipients_cci_broadcast DROP DEFAULT, ALTER COLUMN recipients_cci_broadcast DROP NOT NULL;
+
+-- changeset workflow-notifygru:upgrade_db_workflow_notifygru-3.0.1-3.1.0-messages-cf.sql dbms:mariadb,mysql
+-- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:1 SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM information_schema.columns WHERE table_schema = database() AND table_name = 'workflow_task_notify_gru_cf' AND column_name IN ('message_guichet', 'message_agent', 'message_email', 'message_sms', 'message_broadcast') AND data_type = 'text'
+-- comment: the v7 create scripts declared the messages TEXT (64 KB), the current create script declares them LONG VARCHAR (MEDIUMTEXT): no script widened them on the existing databases. One ALTER TABLE, one rebuild.
+ALTER TABLE workflow_task_notify_gru_cf
+    MODIFY COLUMN message_guichet MEDIUMTEXT DEFAULT NULL,
+    MODIFY COLUMN message_agent MEDIUMTEXT DEFAULT NULL,
+    MODIFY COLUMN message_email MEDIUMTEXT DEFAULT NULL,
+    MODIFY COLUMN message_sms MEDIUMTEXT DEFAULT NULL,
+    MODIFY COLUMN message_broadcast MEDIUMTEXT DEFAULT NULL;
+
+-- changeset workflow-notifygru:upgrade_db_workflow_notifygru-3.0.1-3.1.0-messages-history.sql dbms:mariadb,mysql
+-- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:1 SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM information_schema.columns WHERE table_schema = database() AND table_name = 'workflow_task_notify_gru_history' AND column_name IN ('message_guichet', 'message_agent', 'message_email', 'message_sms', 'message_broadcast') AND data_type = 'text'
+-- comment: the v7 create scripts declared the messages TEXT (64 KB), the current create script declares them LONG VARCHAR (MEDIUMTEXT): no script widened them on the existing databases. One ALTER TABLE, one rebuild.
+ALTER TABLE workflow_task_notify_gru_history
+    MODIFY COLUMN message_guichet MEDIUMTEXT DEFAULT NULL,
+    MODIFY COLUMN message_agent MEDIUMTEXT DEFAULT NULL,
+    MODIFY COLUMN message_email MEDIUMTEXT DEFAULT NULL,
+    MODIFY COLUMN message_sms MEDIUMTEXT DEFAULT NULL,
+    MODIFY COLUMN message_broadcast MEDIUMTEXT DEFAULT NULL;
