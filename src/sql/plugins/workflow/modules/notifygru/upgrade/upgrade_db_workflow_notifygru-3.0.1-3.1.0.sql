@@ -57,6 +57,7 @@ ALTER TABLE workflow_task_notify_gru_history
 
 -- changeset workflow-notifygru:upgrade_db_workflow_notifygru-3.0.1-3.1.0-messages-cf.sql dbms:mariadb,mysql
 -- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM information_schema.columns c JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name WHERE c.table_schema = database() AND c.table_name = 'workflow_task_notify_gru_cf' AND c.column_name IN ('message_guichet', 'message_agent', 'message_email', 'message_sms', 'message_broadcast') AND c.collation_name <> t.table_collation
 -- precondition-sql-check expectedResult:1 SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM information_schema.columns WHERE table_schema = database() AND table_name = 'workflow_task_notify_gru_cf' AND column_name IN ('message_guichet', 'message_agent', 'message_email', 'message_sms', 'message_broadcast') AND data_type = 'text'
 -- comment: the v7 create scripts declared the messages TEXT (64 KB), the current create script declares them LONG VARCHAR (MEDIUMTEXT): no script widened them on the existing databases. One ALTER TABLE, one rebuild.
 ALTER TABLE workflow_task_notify_gru_cf
@@ -68,6 +69,7 @@ ALTER TABLE workflow_task_notify_gru_cf
 
 -- changeset workflow-notifygru:upgrade_db_workflow_notifygru-3.0.1-3.1.0-messages-history.sql dbms:mariadb,mysql
 -- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM information_schema.columns c JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name WHERE c.table_schema = database() AND c.table_name = 'workflow_task_notify_gru_history' AND c.column_name IN ('message_guichet', 'message_agent', 'message_email', 'message_sms', 'message_broadcast') AND c.collation_name <> t.table_collation
 -- precondition-sql-check expectedResult:1 SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM information_schema.columns WHERE table_schema = database() AND table_name = 'workflow_task_notify_gru_history' AND column_name IN ('message_guichet', 'message_agent', 'message_email', 'message_sms', 'message_broadcast') AND data_type = 'text'
 -- comment: the v7 create scripts declared the messages TEXT (64 KB), the current create script declares them LONG VARCHAR (MEDIUMTEXT): no script widened them on the existing databases. One ALTER TABLE, one rebuild.
 ALTER TABLE workflow_task_notify_gru_history
@@ -76,3 +78,25 @@ ALTER TABLE workflow_task_notify_gru_history
     MODIFY COLUMN message_email MEDIUMTEXT DEFAULT NULL,
     MODIFY COLUMN message_sms MEDIUMTEXT DEFAULT NULL,
     MODIFY COLUMN message_broadcast MEDIUMTEXT DEFAULT NULL;
+
+-- changeset workflow-notifygru:upgrade_db_workflow_notifygru-3.0.1-3.1.0-messages-cf-utf8mb4.sql dbms:mariadb,mysql
+-- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:1 SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM information_schema.columns WHERE table_schema = database() AND table_name = 'workflow_task_notify_gru_cf' AND column_name IN ('message_guichet', 'message_agent', 'message_email', 'message_sms', 'message_broadcast') AND data_type = 'text'
+-- comment: the block above is marked as ran when a message column has another character set than its table (a latin1 table holding utf8 messages): widened without a character set, the messages would be converted to the table one and the non latin1 characters refused. Widened here in utf8mb4, a lossless conversion from latin1 and utf8mb3.
+ALTER TABLE workflow_task_notify_gru_cf
+    MODIFY COLUMN message_guichet MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    MODIFY COLUMN message_agent MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    MODIFY COLUMN message_email MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    MODIFY COLUMN message_sms MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    MODIFY COLUMN message_broadcast MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL;
+
+-- changeset workflow-notifygru:upgrade_db_workflow_notifygru-3.0.1-3.1.0-messages-history-utf8mb4.sql dbms:mariadb,mysql
+-- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:1 SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM information_schema.columns WHERE table_schema = database() AND table_name = 'workflow_task_notify_gru_history' AND column_name IN ('message_guichet', 'message_agent', 'message_email', 'message_sms', 'message_broadcast') AND data_type = 'text'
+-- comment: the block above is marked as ran when a message column has another character set than its table (a latin1 table holding utf8 messages): widened without a character set, the messages would be converted to the table one and the non latin1 characters refused. Widened here in utf8mb4, a lossless conversion from latin1 and utf8mb3.
+ALTER TABLE workflow_task_notify_gru_history
+    MODIFY COLUMN message_guichet MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    MODIFY COLUMN message_agent MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    MODIFY COLUMN message_email MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    MODIFY COLUMN message_sms MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    MODIFY COLUMN message_broadcast MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL;
